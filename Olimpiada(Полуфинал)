@@ -1,0 +1,357 @@
+Задание 1(Базовый Уровень)
+
+SELECT street
+FROM addresses
+WHERE city = 'Барыш'
+  AND region = 'Ульяновская область'
+  AND street LIKE 'Л%'
+ORDER BY street ASC;
+Задание 2 (Базовый Уровень)
+
+SELECT street
+FROM addresses
+WHERE city = 'Барыш'
+  AND region = 'Ульяновская область'
+  AND street LIKE 'Л%'
+ORDER BY street ASC;
+
+Задание 3(Базовый Уровень)
+
+SELECT street, COUNT(house) AS house_count
+FROM addresses
+WHERE city = 'Ульяновск'
+  AND is_actual = TRUE  -- Предполагаем наличие столбца is_actual, обозначающего актуальность дома
+GROUP BY street
+ORDER BY house_count DESC
+LIMIT 1;
+
+Задание 4(Базовый Уровень)
+
+
+SELECT COUNT(*) AS parking_spots_count
+FROM addresses
+WHERE city = 'Ульяновск'
+  AND street = 'Воробьева'
+  AND house = '77'
+  AND is_actual = TRUE
+  AND has_parking = TRUE;
+
+
+Задание 5(Базовый Уровень)
+SELECT
+    a.object_id,
+    COUNT(h.history_id) AS change_count,
+    MAX(h.start_date) AS last_change_date
+FROM
+    addresses a
+JOIN
+    address_history h ON a.address_id = h.address_id
+WHERE
+    a.is_actual = TRUE
+GROUP BY
+    a.object_id
+ORDER BY
+    change_count DESC
+LIMIT 10;
+
+Задание 6(Базовый Уровень)
+SELECT
+    a.object_id,
+    COUNT(ap.apartment_id) AS apartment_count,
+    CONCAT(
+        ar.region_name, ', ',
+        ac.city_name, ', ',
+        as.street_name, ', ',
+        a.house
+    ) AS full_address
+FROM
+    addresses a
+JOIN
+    administrative_regions ar ON a.region_id = ar.region_id
+JOIN
+    administrative_cities ac ON a.city_id = ac.city_id
+JOIN
+    administrative_streets as ON a.street_id = as.street_id
+LEFT JOIN
+    apartments ap ON a.address_id = ap.address_id  -- или другой столбец, связывающий адреса и квартиры
+WHERE
+    a.is_actual = TRUE
+GROUP BY
+    a.object_id,
+    ar.region_name,
+    ac.city_name,
+    as.street_name,
+    a.house
+ORDER BY
+    apartment_count DESC
+LIMIT 10;
+
+
+
+Задание 7(Базовый Уровень)
+SELECT
+    p.object_id,
+    SUM(r.room_count) AS total_rooms
+FROM
+    premises p
+JOIN
+    rooms r ON p.premises_id = r.premises_id
+JOIN
+    addresses a ON p.address_id = a.address_id
+WHERE
+    a.region = 'Ульяновская область'
+    AND p.is_actual = TRUE  -- Предполагаем наличие столбца для актуальности помещения
+GROUP BY
+    p.object_id
+ORDER BY
+    total_rooms DESC
+LIMIT 10;
+
+
+
+
+Задание 8(Базовый Уровень)
+SELECT
+    p.object_id,
+    SUM(r.room_count) AS total_rooms
+FROM
+    premises p
+JOIN
+    rooms r ON p.premises_id = r.premises_id
+JOIN
+    addresses a ON p.address_id = a.address_id
+WHERE
+    a.region = 'Ульяновская область'
+    AND p.is_actual = TRUE  -- Предполагаем наличие столбца для актуальности помещения
+GROUP BY
+    p.object_id
+ORDER BY
+    total_rooms DESC
+LIMIT 10;
+
+
+Задание 9(Базовый Уровень)
+
+SELECT street_name
+FROM addresses
+WHERE street_type = 'тракт'
+  AND region = 'Ульяновская область'
+
+
+Задание 10(Базовый Уровень)
+SELECT
+    EXTRACT(YEAR FROM as.creation_date) AS creation_year,
+    COUNT(as.street_id) AS street_count
+FROM
+    administrative_streets as
+JOIN
+    administrative_cities ac ON as.city_id = ac.city_id
+JOIN
+    administrative_regions ar ON ac.region_id = ar.region_id
+WHERE
+    ac.city_name = 'Ульяновск'
+    AND ar.region_name = 'Ульяновская область'
+    AND EXTRACT(YEAR FROM as.creation_date) >= 2000
+    AND as.is_actual = TRUE
+GROUP BY
+    creation_year
+ORDER BY
+    creation_year DESC
+LIMIT 5;
+
+
+
+
+Задание 1(Продвинутый Уровень)
+
+SELECT
+    EXTRACT(YEAR FROM as.creation_date) AS creation_year,
+    COUNT(as.street_id) AS street_count
+FROM
+    administrative_streets as
+JOIN
+    administrative_cities ac ON as.city_id = ac.city_id
+JOIN
+    administrative_regions ar ON ac.region_id = ar.region_id
+WHERE
+    ac.city_name = 'Ульяновск'
+    AND ar.region_name = 'Ульяновская область'
+    AND EXTRACT(YEAR FROM as.creation_date) >= 2000
+    AND as.is_actual = TRUE
+GROUP BY
+    creation_year
+ORDER BY
+    creation_year DESC
+LIMIT 5;
+
+Задание 2(Продвинутый Уровень)
+SELECT
+    full_address
+FROM
+    addresses
+WHERE
+    city = 'Ульяновск'
+    AND region = 'Ульяновская область'
+    AND street_name LIKE '%Карла Маркса%' 
+    AND house_number = '7'
+ORDER BY 
+    creation_date DESC
+LIMIT 1;
+
+
+Задание 3(Продвинутый Уровень)
+
+WITH VillageCounts AS (
+  SELECT
+    region,
+    district,
+    village_name,
+    COUNT(*) AS village_count
+  FROM
+    villages
+  GROUP BY
+    region,
+    district,
+    village_name
+  HAVING
+    COUNT(*) > 1
+)
+SELECT
+  region || ', ' || district || ', ' || village_name AS full_address,
+  village_count
+FROM
+  VillageCounts
+ORDER BY
+  village_count DESC,
+  full_address;
+
+
+
+
+Задание 4(Продвинутый Уровень)
+
+SELECT
+    full_house_number,
+    oktmo
+FROM
+    addresses
+WHERE
+    city = 'Ульяновск'
+    AND region = 'Ульяновская область'
+    AND street_name = 'Верхняя площадка'
+ORDER BY 
+    district, 
+    microdistrict, 
+    house_number,
+    building_number,
+    block_number;
+
+
+
+Задание 5(Продвинутый Уровень)
+
+
+WITH RenamedStreets AS (
+  SELECT
+    street_id,
+    MAX(rename_date) AS last_rename_year
+  FROM
+    street_name_history
+  WHERE
+    city = 'Димитровград'
+    AND region = 'Ульяновская область'
+    AND rename_date >= '2015-01-01'
+  GROUP BY
+    street_id
+  HAVING
+    COUNT(*) > 1  
+)
+SELECT
+  snh.street_name,
+  EXTRACT(YEAR FROM rs.last_rename_year) AS last_rename_year
+FROM
+  RenamedStreets rs
+JOIN
+  street_name_history snh ON rs.street_id = snh.street_id
+WHERE
+  snh.city = 'Димитровград'
+  AND snh.region = 'Ульяновская область'
+  AND snh.is_active = TRUE
+ORDER BY
+  last_rename_year DESC,
+  snh.street_name;
+
+
+
+
+Задание 6(Продвинутый Уровень)
+
+SELECT
+  street_name,
+  COUNT(*) AS street_count
+FROM
+  addresses
+WHERE
+  region = 'Ульяновская область'
+GROUP BY
+  street_name
+ORDER BY
+  street_count DESC
+LIMIT 10;
+
+
+Задание 7(Продвинутый Уровень)
+
+WITH SplitHouses AS (
+  SELECT
+    original_house_id,
+    COUNT(id) AS part_count
+  FROM
+    addresses
+  WHERE is_active = TRUE 
+  GROUP BY
+    original_house_id
+  HAVING
+    COUNT(id) > 2  
+),
+OriginalAddresses AS (
+  SELECT
+    id AS original_house_id,
+    region || ', ' || COALESCE(district || ', ', '') || city || ', ' || street_name || ', д.' || house_number || COALESCE(' стр.' || building_number, '') || COALESCE(' корп.' || block_number, '') AS full_original_address
+  FROM
+    addresses
+  WHERE is_active = TRUE 
+)
+SELECT
+  oa.full_original_address,
+  (
+    SELECT
+      ARRAY_AGG(region || ', ' || COALESCE(district || ', ', '') || city || ', ' || street_name || ', д.' || house_number || COALESCE(' стр.' || building_number, '') || COALESCE(' корп.' || block_number, '') )
+    FROM
+      addresses a
+    WHERE
+      a.original_house_id = sh.original_house_id AND a.is_active = TRUE
+  ) AS new_parts_addresses
+FROM
+  SplitHouses sh
+JOIN OriginalAddresses oa ON sh.original_house_id = oa.original_house_id
+ORDER BY oa.full_original_address;
+
+
+Задание 8(Продвинутый Уровень)
+
+SELECT
+    nd.document_name,
+    nd.document_number,
+    nd.document_date,
+    COUNT(aoc.change_id) AS change_count
+FROM
+    normative_documents nd
+JOIN
+    address_object_changes aoc ON nd.normative_document_id = aoc.normative_document_id
+WHERE aoc.object_type IN ('улица', 'дом', 'здание') 
+GROUP BY
+    nd.normative_document_id, nd.document_name, nd.document_number, nd.document_date
+ORDER BY
+    change_count DESC
+LIMIT 5;
